@@ -522,7 +522,6 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--y);}
 .sim-reveal-weapon{display:flex;align-items:center;gap:8px;background:#1a1a2e;border-radius:6px;padding:6px 8px;margin-bottom:4px;}
 .sim-reveal-weapon img{width:36px;height:36px;object-fit:contain;}
 .sim-reveal-weapon span{font-size:12px;}
-.btn-reveal-next{background:linear-gradient(135deg,var(--pk),#00a86b);border:none;border-radius:8px;color:#1a1a2e;font-family:'Zen Dots',sans-serif;font-size:13px;padding:10px 28px;cursor:pointer;}
 
 /* ===== 個人ピックモード — ピック順UI ===== */
 .pick-order-card{background:var(--s1);border:1.5px solid #2a2a4a;border-radius:var(--r);padding:14px;margin-bottom:14px;}
@@ -730,7 +729,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
         <p class="guide-note"><b>代表者＝そのチームの「1ピック目」の人</b>（ピック順の先頭）です。各チームからちょうど1人ずつ選ばれ、<b>ホストかどうかは関係ありません</b>。ピック順を使わないモードでは、そのチームで最初に参加した人が代表者になります。</p>
         <ul class="guide-list">
           <li><b>代表者BAN</b> … チームのBANを代表者がまとめて選び、送信します。</li>
-          <li><b>代表者ピック</b> … チーム全員分の武器を代表者がまとめて選びます。</li>
+          <li><b>代表者ピック</b> … チーム全員分の武器を代表者がまとめて選びます（同時ピックでも全ラウンドを代表者が担当）。観戦（未割り当て）のホストはピックを操作しません。</li>
           <li><b>🎲 ガチャ</b> … 引き直し／確定を代表者が操作します。</li>
           <li><b>ドラフト後トレード</b> … 提案と承認を各チームの代表者が行います。</li>
           <li><b>連戦の「負けチームがルール設定」</b> … 負けたチームの代表者が次のガチルールを選びます。</li>
@@ -1606,7 +1605,6 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
         </div>
       </div>
       <div class="sim-reveal-auto">まもなく次のラウンドへ進みます</div>
-      <button class="btn-reveal-next" onclick="closeSimReveal()">すぐ次へ →</button>
     </div>
   </div>
   <div class="tc">
@@ -3643,7 +3641,6 @@ function renderPickOrderUI(){
   const pm = document.getElementById('pick-mode')?.value;
   const needsPickOrder = pickModeUiFlags(pm, document.getElementById('ban-mode')?.value||'individual').pickOrderCard;
   document.getElementById('pick-order-card').style.display = needsPickOrder ? 'block' : 'none';
-  if(!needsPickOrder) return;
 
   const an = document.getElementById('n-a')?.value||'アルファ';
   const bn = document.getElementById('n-b')?.value||'ブラボー';
@@ -3657,6 +3654,10 @@ function renderPickOrderUI(){
   // 既存順序を維持しつつ、いなくなったメンバーを除去、新規メンバーを追加
   lobbyPickOrderAlpha = syncPickOrder(lobbyPickOrderAlpha, alphaMembers);
   lobbyPickOrderBravo = syncPickOrder(lobbyPickOrderBravo, bravoMembers);
+  // ピック順カードを出さないモード（代表者ピック等）でも同期だけは行う。
+  // 旧実装は同期前に return していたため、観戦へ移したホストが古いピック順に残り、
+  // 同時ピックの1ラウンド目の担当や代表者がホストになっていた。
+  if(!needsPickOrder) return;
 
   renderPickOrderList('pick-order-alpha-list', lobbyPickOrderAlpha, 'alpha');
   renderPickOrderList('pick-order-bravo-list', lobbyPickOrderBravo, 'bravo');
@@ -3796,15 +3797,8 @@ function handleTimeoutSelf(expectedIdx){
     renderBanPanel();
 
   } else if(step.phase==='pick' && step.team !== 'both'){
-    const myTeam = myTeamOf(S);
-
-    if(S.pickMode === 'individual' || S.pickMode === 'enemy'){
-      // 個人ピック・相手ピック: 自分(行動者)のmemberIdのターンのみ
-      if(step.memberId !== myMemberId) return;
-    } else {
-      // チームピック: 自分のチームのターンのみ
-      if(step.team !== myTeam) return;
-    }
+    // 自分の手番のみ（個人/相手ピック＝行動者、代表者ピック＝そのチームの代表者）
+    if(!canOperatePickStep(S, step)) return;
 
     const allWeapons = getAvailableWeapons(S);
     // 確定済み仮選択 > ランダム
@@ -3977,10 +3971,8 @@ async function handleTimeout(expectedIdx){
       // マルチ: handleTimeoutSelf が自分のターンを処理済みのはず。
       // ホストのターン（アルファ or 自分のmemberId）のみここで処理する。
       // 参加者のターンは handleTimeoutSelf に任せ、ここでは何もしない。
-      const isMyTurn = (S.pickMode === 'individual' || S.pickMode === 'enemy')
-        ? step.memberId === myMemberId   // 個人/相手ピック: 行動者の memberId のみ
-        : step.team === 'alpha';          // チームピック: ホスト=アルファのみ
-      if(!isMyTurn) return;
+      // ホストが操作担当の手番のみ（観戦ホストは担当しない）
+      if(!canOperatePickStep(S, step)) return;
       // handleTimeoutSelf が既に処理済みならスキップ（同一ターンの二重処理防止）
       if(_pickHandledBySelf){ _pickHandledBySelf=false; return; }
       // Firebaseを再確認（他クライアントが処理済みならスキップ）
@@ -5445,6 +5437,16 @@ function createInitialDraftState({an,bn,ts,bc,ft,po,rm,sm,stdOnly,showReplica,al
   // 個人ピックと同様にピック順配列を使う。
   const usePickOrder = (pMode==='individual' || pMode==='enemy');
 
+  // ピック順は「そのチームに今いるメンバー」だけに絞る（観戦へ移した人・退出者が残った古い順序の対策）。
+  // members が無い（ソロ・旧データ）場合はそのまま使う。
+  const memberEntries = Object.entries(members||{});
+  if(memberEntries.length){
+    const onTeam = t => new Set(memberEntries.filter(([,m])=>m && m.team===t).map(([id])=>id));
+    const ia=onTeam('alpha'), ib=onTeam('bravo');
+    pickOrderAlpha = (pickOrderAlpha||[]).filter(id=>ia.has(id));
+    pickOrderBravo = (pickOrderBravo||[]).filter(id=>ib.has(id));
+  }
+
   // 個人モード時のピック順（先攻/後攻に合わせて整列）
   const poFirst = first==='alpha' ? (pickOrderAlpha||[]) : (pickOrderBravo||[]);
   const poSec   = first==='alpha' ? (pickOrderBravo||[]) : (pickOrderAlpha||[]);
@@ -5477,8 +5479,16 @@ function createInitialDraftState({an,bn,ts,bc,ft,po,rm,sm,stdOnly,showReplica,al
       .sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0))
       .map(([id])=>id);
   };
-  const simOrderAlpha = pickOrder==='sim' ? resolveSimOrder('alpha', pickOrderAlpha) : null;
-  const simOrderBravo = pickOrder==='sim' ? resolveSimOrder('bravo', pickOrderBravo) : null;
+  // 代表者ピックの同時ピックは、全ラウンドをそのチームの代表者が担当する（チーム全員分をまとめて選ぶ）。
+  const teamSimOrder = (team, explicitOrder) => {
+    const rep = resolveRepresentative(team, members, explicitOrder);
+    return rep ? Array(ts).fill(rep) : [];
+  };
+  const simOrderOf = (team, explicitOrder) => pickOrder!=='sim' ? null
+    : (multi && pMode==='team') ? teamSimOrder(team, explicitOrder)
+    : resolveSimOrder(team, explicitOrder);
+  const simOrderAlpha = simOrderOf('alpha', pickOrderAlpha);
+  const simOrderBravo = simOrderOf('bravo', pickOrderBravo);
 
   // ガチャは BAN 後に専用フェーズへ入るため、通常のピックステップは積まない（seq は BAN のみ）
   // BANのみも PICK ステップを積まない（BAN が終わると done＝結果へ）
@@ -6243,6 +6253,15 @@ function renderDraft(){
       } else {
         document.getElementById('tprompt').innerHTML=`<strong style="color:${col}">${esc(tn)}</strong> のターン — <strong style="color:${otherCol}">${esc(targetLabel)}</strong> に使わせる武器を選んでください`;
       }
+    } else if(isMulti && S.pickMode==='team'){
+      // 代表者ピック: そのチームの代表者だけが選ぶ
+      if(canOperatePickStep(S, step)){
+        document.getElementById('tprompt').innerHTML=
+          `<strong style="color:var(--pk)">あなたのPICKターン</strong> — <strong style="color:${col}">${esc(tn)}</strong> の武器を選んでください`;
+      } else {
+        document.getElementById('tprompt').innerHTML=
+          `<strong style="color:${col}">${esc(repNameOf(S, step.team))}</strong>（${esc(tn)}の代表者）が選択中…`;
+      }
     } else {
       document.getElementById('tprompt').innerHTML=`<strong style="color:${col}">${esc(tn)}</strong> の <strong>PICKターン</strong> — 武器を選んでください`;
     }
@@ -6329,6 +6348,28 @@ function myTeamOf(S){
   return (t==='alpha' || t==='bravo') ? t : (isHost ? 'alpha' : 'bravo');
 }
 
+// ピック操作用の所属チーム。観戦（未割り当て）は null。
+// members に自分が見つからない旧 state のみ従来の「ホスト＝アルファ」へフォールバックする。
+// ※myTeamOf は表示用に常に alpha/bravo を返すため、操作権限の判定にはこちらを使う
+//   （観戦ホストがアルファ扱いになり、アルファの手番を操作できてしまう不具合の対策）。
+function myPlayTeamOf(S){
+  const m = ((S && S.members) || {})[myMemberId];
+  if(m) return (m.team==='alpha' || m.team==='bravo') ? m.team : null;
+  return isHost ? 'alpha' : 'bravo';
+}
+// 通常ピック（交互/スネーク等・同時ピック以外）の手番を自分が操作できるか。
+// 個人/相手ピック＝その手番の行動者、代表者ピック＝その手番のチームの代表者だけ。
+function canOperatePickStep(S, step){
+  if(!isMulti) return true;
+  if(!step || step.phase!=='pick' || step.team==='both') return false;
+  if((S.pickMode==='individual'||S.pickMode==='enemy') && step.memberId) return step.memberId===myMemberId;
+  if(S.pickMode==='team'){
+    const rep = repIdOf(S, step.team);
+    if(rep) return rep===myMemberId;
+  }
+  return step.team===myPlayTeamOf(S);
+}
+
 // 代表者BANフェーズで「自分が代表者か」を返す
 function isRepBanRepresentative(S){
   if(!isMulti) return true;
@@ -6355,7 +6396,7 @@ function mySimPickTeam(S, step){
     if(step.bravoMemberId===myMemberId) return 'bravo';
     return null; // このラウンドの担当外（送信ロック）
   }
-  return myTeamOf(S);
+  return myPlayTeamOf(S); // 観戦者は null（ホストでもアルファ扱いにしない）
 }
 
 // ===== BANパネル =====
@@ -6730,9 +6771,7 @@ function canSelectGridWeapon(S, step){
     const submitted=team==='alpha'?alphaPickSubmitted:(team==='bravo'?bravoPickSubmitted:false);
     return !!team && !submitted && !simPickPending[team];
   }
-  if(!isMulti) return true;
-  if((S.pickMode==='individual'||S.pickMode==='enemy') && step.memberId) return step.memberId===myMemberId;
-  return step.team===myTeamOf(S);
+  return canOperatePickStep(S, step);
 }
 
 // ===== 武器グリッド =====
@@ -6997,10 +7036,8 @@ function pickWeapon(w){
   } else {
     // 通常ピック（チームピック or 個人ピック）
     const it=step.team;
-    // 個人ピック・相手ピック: 自分のターン(行動者)でなければ何もしない
-    if((S.pickMode==='individual'||S.pickMode==='enemy') && step.memberId && isMulti){
-      if(step.memberId !== myMemberId) return;
-    }
+    // 自分の手番でなければ何もしない（個人/相手ピック＝行動者、代表者ピック＝そのチームの代表者）
+    if(isMulti && !canOperatePickStep(S, step)) return;
     if(pendingSelect && pendingSelect.phase==='pick' && pendingSelect.team===it){
       if(pendingSelect.w.key===w.key){
         // 2タップ目: 確定（所有者memberIdを付与。enemyは対象選手が所有者）
@@ -7161,7 +7198,7 @@ window.closeSimReveal = function(){
   clearTimeout(_simRevealTimer); _simRevealTimer=null;
   const wA=simPickPending.alpha, wB=simPickPending.bravo;
   document.getElementById('sim-reveal-overlay').style.display='none';
-  if(!wA || !wB) return; // 自動進行と「すぐ次へ」の二重実行を防ぐ
+  if(!wA || !wB) return; // 自動進行（タイマー/bot）の二重実行を防ぐ
   // 被りOK仕様: 何があっても確定してidxを進める（ホストのみ処理）
   if(isMulti&&!isHost) return;
   const S=state;

@@ -26,7 +26,7 @@ const EXPORT_NAMES = [
   'makeGenreBan','weaponMatchesGenreBan','weaponBannedByGenres','isWeaponExcluded',
   'autoCompleteBanPending','serializeBan','banDispName','getAvailableWeapons',
   'seriesRuleForGame','normalizeState','generateRoomId','evaluateChallenge',
-  'resolveRepresentative','repIdOf','repNameOf','myTeamOf',
+  'resolveRepresentative','repIdOf','repNameOf','myTeamOf','myPlayTeamOf','canOperatePickStep','mySimPickTeam',
   'isRepBanRepresentative','isSeriesChooserOperator','gachaCanOperate','isTradeOperator',
   'statKey','buildStatsUpdates','buildStatsRanking',
   'filterWeaponPool','isReplicaWeapon','genreValuesFromPool','weaponGridStatus','canSelectGridWeapon','weaponByKey','catRepImgUrl',

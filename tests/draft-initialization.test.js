@@ -47,12 +47,21 @@ test('個人BANで枠数が人数を超える場合は担当者を繰り返す',
 });
 
 test('同時ピックは明示順がなければ参加順にペアを割り当てる',()=>{
-  const S=create(options({po:'sim',pickOrderAlpha:[],pickOrderBravo:[]}),true);
+  const S=create(options({po:'sim',pickMode:'individual',pickOrderAlpha:[],pickOrderBravo:[]}),true);
   assert.equal(S.seq.length,2);
   assert.equal(S.seq[0].team,'both');
   assert.equal(S.seq[0].alphaMemberId,'a1');
   assert.equal(S.seq[0].bravoMemberId,'b1');
   assert.equal(S.seq[1].alphaMemberId,'a2');
+});
+
+test('代表者ピックの同時ピックは全ラウンドを各チームの代表者が担当する',()=>{
+  const S=create(options({po:'sim'}),true);
+  assert.equal(S.seq.length,2);
+  S.seq.forEach(step=>{
+    assert.equal(step.alphaMemberId,'a1');
+    assert.equal(step.bravoMemberId,'b1');
+  });
 });
 
 test('ガチャは通常のピック順を作らず、連戦の設定を保持する',()=>{
