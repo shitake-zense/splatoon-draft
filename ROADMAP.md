@@ -234,6 +234,14 @@ Codex で 11/2〜11/19 に開発。ROADMAP は更新されていなかったた�
 - **部屋番号**: 既定を非表示に戻す（端末への記憶は維持）。
 - 検証: `tests/mirror-and-loss.test.js`、ソロ実機で相手と同じ武器の選択可否、smoke `S27`。
 
+
+### ✅ 2026-12-08 Discord連携（spdraBOT・VC移動・結果画像）
+- **連携**: トップ「🎧 Discord連携」で8文字の連携コード（10分）を発行 → Discordの `/splat link` で匿名uidとDiscordアカウントを紐付け（`discordLinkCodes`/`discordLinks`、Rulesで本人のみ書込・連携表はBotのみ）。
+- **部屋単位のON/OFF**: ロビー「🎧 DISCORD」欄の「この部屋でDiscord連携を使う」（`rooms/{id}/discordConfig/enabled`、**既定OFF**）。ONの部屋でだけ連携済みの人が `discordPresence/{部屋}/{uid}` を書き、Botはそこに載った部屋だけ監視する。
+- **VC移動**: state 作成＝チームVCへ、state 削除（再ドラフト・ロビーに戻る）＝合流先VCへ（`autoGather`）。ホストのボタンは `rooms/{id}/discordGather`・`discordTeams` に要求時刻を書く。
+- **結果画像**: `renderResultImageBlob(S)` に画像生成を切り出し、保存とDiscord送信で共用。`rooms/{id}/discordResult`（base64 PNG）→ Botが通知チャンネルへ投稿して削除（`resultImage`）。
+- Bot本体は `Discord-bot/splatdraft_discord`（Python/discord.py、Oracle VMでDocker常駐、`deploy.ps1` で更新）。`rooms/` は追加のみ。
+- 検証: 構文チェック＋既存テスト、Botの単体テスト、Pagesでの実機確認（連携・チームVC移動・再ドラフトで合流）。
 ---
 
 ## 再開メモ（次に開く人へ）

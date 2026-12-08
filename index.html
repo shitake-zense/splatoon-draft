@@ -737,11 +737,12 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
     </div>
     <details class="guide-card guide-disclosure"><summary>移動のしくみ・注意</summary><div class="guide-detail-body">
       <ul class="guide-list">
+        <li>VC移動が動くのは、ホストがロビーの「🎧 DISCORD」欄で<b>「この部屋でDiscord連携を使う」をONにした部屋</b>だけです（既定OFF）。</li>
         <li>移動するのは、連携Botが入っているDiscordサーバーで<b>すでにボイスチャンネルに入っている</b>ときだけです。通話に入っていない人を引き込むことはありません。</li>
         <li>移動先（合流先・アルファ・ブラボー）はサーバー管理者が <code>/splat setup</code> で設定します。ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先へ集まります。</li>
-        <li>連携済みのホストには、ロビーと結果画面に「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンが出ます（Discordの <code>/splat back</code>・<code>/splat move</code> でも同じ操作ができます）。</li>
-        <li>ホストはロビーの「🎧 DISCORD」欄で、再ドラフト時の自動集合と、結果画像の自動送信をON/OFFできます（どちらも既定ON）。結果画像はBotの通知チャンネルに投稿されます。</li>
-        <li>連携すると、部屋に入ったときに「この部屋にいること」と参加者IDがBot向けに記録されます。Discordアカウントの情報は本人とBotだけが読めます。</li>
+        <li>Discord連携ONの部屋では、ホストのロビーと結果画面に「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンが出ます（Discordの <code>/splat back</code>・<code>/splat move</code> でも同じ操作ができます）。</li>
+        <li>Discord連携ONの部屋では、ホストが再ドラフト時の自動集合と、結果画像の自動送信をON/OFFできます（どちらも既定ON）。結果画像はBotの通知チャンネルに投稿されます。</li>
+        <li>連携していて、Discord連携ONの部屋に入ると、「この部屋にいること」と参加者IDがBot向けに記録されます。Discordアカウントの情報は本人とBotだけが読めます。</li>
         <li>別の端末・ブラウザでも使う場合は、そちらでも連携してください。解除はこの画面か <code>/splat unlink</code> から行えます。</li>
       </ul>
     </div></details>
@@ -812,6 +813,12 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>連戦モード（シリーズ）</summary><div class="guide-detail-body">1ルームで<b>複数試合を連続</b>で行います。<b>シリーズ長</b>＝BO3（先取2）／BO5（先取3）／BO7（先取4）／BO9（先取5）。各試合のドラフトが終わったら結果画面で<b>ホストが勝者を入力</b>すると、ステージが変わって次の試合のドラフトが始まります。先取数に達するとシリーズ終了で、<b>戦績ボード</b>（各試合の勝者・ルール・ステージ・両チームの編成一覧）が表示され、<b>「🖼️ シリーズ画像を保存」</b>で全試合を1枚のPNGにまとめて保存できます。</div></details>
       <details class="guide-card guide-disclosure"><summary>連戦のガチルール進行</summary><div class="guide-detail-body"><b>BO3・BO7・BO9</b>＝毎試合ガチルールをランダム。<b>BO5</b>＝1〜4試合目を<b>ガチエリア→ヤグラ→ホコ→アサリ</b>の固定順、5試合目はランダム。<br><b>⚖️ 負けチームがルール設定</b>をONにすると、各試合の<b>敗者が次の試合のガチルールを選びます</b>（2試合目以降。1試合目は上記の自動進行）。<b>選ぶのは「敗者チームの代表者＝そのチームの1ピック目」1人だけ</b>で、その人の名前が結果画面に🎯付きで表示されます（自分が担当なら「あなた」バッジ）。ソロでは操作者が選びます。<br>担当者が席を外しているなど操作できないときは、<b>ホストが代理で決める</b>ボタンからも進められます。</div></details>
       <details class="guide-card guide-disclosure"><summary>武器ロックアウト（連戦のオプション）</summary><div class="guide-detail-body">連戦モードONのときに選べます。<b>一度ピックされた武器は、そのシリーズの次の試合以降ずっと使えなくなります</b>（両チーム共有でプールが枯れていく＝後半ほど選択肢が減る独特のメタ）。BANは各試合ごとにリセットされ、ロックアウトの対象は<b>ピックされた武器だけ</b>です。ドラフト中はロックされた武器が🔒でグレー表示され選べません。</div></details>
+      <h3 class="guide-section-title">Discord連携（VC移動・結果画像）</h3>
+      <details class="guide-card guide-disclosure"><summary>できること</summary><div class="guide-detail-body">Discordの連携Bot <b>spdraBOT</b> を使うと、ドラフト開始時に参加者を<b>アルファ／ブラボーのボイスチャンネル（VC）へ自動で移動</b>し、終わったら<b>合流先のVCへ集合</b>させられます。結果画像をDiscordのチャンネルへ自動で投稿することもできます。動くのは、連携Botが入っているサーバーで<b>すでにVCに入っている、Discord連携済みの人</b>だけです。</div></details>
+      <details class="guide-card guide-disclosure"><summary>最初の準備（サーバーごとに1回）</summary><div class="guide-detail-body"><ol class="guide-list"><li>DiscordサーバーにspdraBOTを招待します。</li><li>「メンバーを移動」権限を持つ人が <code>/splat setup</code> で<b>合流先・アルファ・ブラボーのVC</b>と通知チャンネルを設定します。合流先はアルファかブラボーと同じVCでも構いません。</li><li>移動したい人は、トップの<b>「🎧 Discord連携」</b>でブラウザを連携します（ブラウザごとに1回）。</li></ol></div></details>
+      <details class="guide-card guide-disclosure"><summary>部屋で使う（ロビーの「🎧 DISCORD」欄）</summary><div class="guide-detail-body"><ul class="guide-list"><li><b>「この部屋でDiscord連携を使う」をON</b>にした部屋だけ、Botが動きます（既定OFF。使わない部屋はOFFのままで、Botも監視しません）。</li><li>ONにすると「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンで、いつでも手動で移動できます（チームはロビーの割り当てを使います）。</li><li><b>再ドラフト・ロビーに戻るときの自動集合</b>と、<b>結果画像の自動送信</b>をそれぞれON/OFFできます（どちらも既定ON・この端末に保存）。</li></ul></div></details>
+      <details class="guide-card guide-disclosure"><summary>動くタイミング</summary><div class="guide-detail-body"><ul class="guide-list"><li><b>ドラフト開始</b> → 連携済みの参加者がチームのVCへ移動。</li><li><b>結果画面</b> → 結果画像を通知チャンネルへ投稿（自動送信ON時）。「🖼️ 結果画像をDiscordへ送信」で手動でも送れます。</li><li><b>同じメンバーで再ドラフト／ロビーに戻る</b> → チームVCにいる人が合流先VCへ集合（自動集合ON時）。結果画面の「🎧 合流先VCへ集合」でも集められます。</li><li>Discordからは <code>/splat move</code>（チームVCへ）・<code>/splat back</code>（合流先へ）でも操作できます。</li></ul></div></details>
+
       <div class="guide-card">
         <h3>ソロモードについて</h3>
         <p>「ひとりで試す」では、1人で両チームを操作します。部屋番号は不要です。ジャンルBANは<b>「追加ルール」</b>から設定できます。</p>
@@ -835,7 +842,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>制限時間</summary><div class="guide-detail-body">制限時間が設定されている場合は時間内に送信してください。時間切れ時は<b>確定済み→仮選択→ランダム</b>の順で自動送信されます。</div></details>
       <details class="guide-card guide-disclosure"><summary>ドラフト後トレード</summary><div class="guide-detail-body">ドラフト後トレードがONのときは、結果画面で<b>各チームの代表者</b>が武器の交換を提案・承認できます（提案が届くと結果画面に表示されます）。</div></details>
       <details class="guide-card guide-disclosure"><summary>ステージの選択</summary><div class="guide-detail-body">ステージ BAN / PICK では、武器ドラフトの前に各チームの代表者が交互にBANしてからPICKします。カウンターピックでは、2試合目以降、前試合の敗者の代表者が未使用のステージを選びます。画像を2回押すと確定します。</div></details>
-      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先のVCへ集まります。連携済みのホストは、ロビーと結果画面の「🎧 合流先VCへ集合」「🎧 チームVCへ移動」でいつでも移動でき、ロビーの「🎧 DISCORD」欄で再ドラフト時の自動集合と結果画像の自動送信をON/OFFできます。合流先・チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
+      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link</code> の code 欄にコードを貼り付けて送信すると、このブラウザが連携されます（1回だけ）。ホストが部屋で<b>「この部屋でDiscord連携を使う」をON</b>にしている場合、連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先のVCへ集まります。ホストはロビーと結果画面の「🎧 合流先VCへ集合」「🎧 チームVCへ移動」でいつでも移動させられます（詳しくは「ホスト向け」タブの「Discord連携」）。合流先・チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
     </div>
 
     <!-- ドラフトの流れ -->
@@ -949,13 +956,17 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
 
   <div class="discord-lobby-card" id="discord-lobby-card" style="display:none">
     <h3>🎧 DISCORD（VC移動）</h3>
-    <div class="discord-vc-btns">
-      <button class="btn-copy" onclick="requestDiscordMove(this,'gather')">🎧 合流先VCへ集合</button>
-      <button class="btn-copy" onclick="requestDiscordMove(this,'teams')">🎧 チームVCへ移動</button>
+    <label class="discord-opt"><input type="checkbox" id="discord-opt-enabled" onchange="onDiscordEnabledChange()"> この部屋でDiscord連携（spdraBOT）を使う</label>
+    <p class="discord-opt-note" id="discord-enabled-note">ONにすると、Discord連携済みの参加者をドラフト開始時にチームのVCへ移動します。使わない部屋はOFFのままで構いません（既定OFF）。</p>
+    <div id="discord-enabled-body" style="display:none">
+      <div class="discord-vc-btns">
+        <button class="btn-copy" onclick="requestDiscordMove(this,'gather')">🎧 合流先VCへ集合</button>
+        <button class="btn-copy" onclick="requestDiscordMove(this,'teams')">🎧 チームVCへ移動</button>
+      </div>
+      <label class="discord-opt"><input type="checkbox" id="discord-opt-autogather" onchange="onDiscordOptChange()"> 再ドラフト・ロビーに戻るときに合流先VCへ自動で集合</label>
+      <label class="discord-opt"><input type="checkbox" id="discord-opt-resultimage" onchange="onDiscordOptChange()"> 結果画像をDiscordの通知チャンネルへ自動で送信</label>
+      <p class="discord-opt-note">チームVCへの移動はロビーのチーム割り当てで行います。2つのチェックはこの端末に保存されます。</p>
     </div>
-    <label class="discord-opt"><input type="checkbox" id="discord-opt-autogather" onchange="onDiscordOptChange()"> 再ドラフト・ロビーに戻るときに合流先VCへ自動で集合</label>
-    <label class="discord-opt"><input type="checkbox" id="discord-opt-resultimage" onchange="onDiscordOptChange()"> 結果画像をDiscordの通知チャンネルへ自動で送信</label>
-    <p class="discord-opt-note">チームVCへの移動はロビーのチーム割り当てで行います。設定はこの端末に保存されます。</p>
   </div>
 
   <div class="bot-card" id="bot-card" style="display:none">
@@ -1829,7 +1840,7 @@ function saveMemberId(rid, mid){
     all[rid] = { memberId: mid };
     localStorage.setItem(LS_MEMBERS_KEY, JSON.stringify(all));
   } catch(e){ /* localStorage 不可環境では引き継ぎ無しで続行 */ }
-  writeDiscordPresence(rid, mid); // Discord連携済みなら連携Bot向けに在室を記録
+  watchDiscordRoom(rid, mid); // 部屋でDiscord連携がONなら連携Bot向けに在室を記録
 }
 function clearSavedMemberId(rid){
   try {
@@ -1837,6 +1848,7 @@ function clearSavedMemberId(rid){
     if(all[rid]){ delete all[rid]; localStorage.setItem(LS_MEMBERS_KEY, JSON.stringify(all)); }
   } catch(e){ /* no-op */ }
   clearDiscordPresence(rid);
+  if(discordRoomId === rid) stopDiscordRoomWatch();
 }
 
 // ===== Discord連携（連携Botが VC を自動移動） =====
@@ -1857,10 +1869,37 @@ function watchDiscordLink(){
     discordLink = (v && v.discordId) ? v : null;
     if(discordLink){
       clearDiscordCode(false);
-      if(roomId && myMemberId) writeDiscordPresence(roomId, myMemberId);
+      applyDiscordPresence();
     }
     renderDiscordLink();
   }, ()=>{ discordLink = null; renderDiscordLink(); });
+}
+// 部屋ごとの「Discord連携を使う」（rooms/{部屋}/discordConfig/enabled、既定OFF）。
+// ONの部屋でだけ在室を記録する → Botは使う部屋だけを監視する。
+let discordRoomId = null, discordRoomMid = null, discordRoomEnabled = false, discordRoomUnsub = null;
+function watchDiscordRoom(rid, mid){
+  if(!rid) return;
+  discordRoomMid = mid;
+  if(discordRoomId === rid && discordRoomUnsub){ applyDiscordPresence(); return; }
+  stopDiscordRoomWatch();
+  discordRoomId = rid;
+  discordRoomUnsub = onValue(ref(db,`rooms/${rid}/discordConfig/enabled`), snap=>{
+    const was = discordRoomEnabled;
+    discordRoomEnabled = snap.val() === true;
+    if(discordRoomEnabled && !was) syncDiscordConfig();
+    applyDiscordPresence();
+    renderDiscordLobbyCard();
+    updateDiscordResultButtons();
+  }, ()=>{ discordRoomEnabled = false; });
+}
+function stopDiscordRoomWatch(){
+  if(discordRoomUnsub){ discordRoomUnsub(); discordRoomUnsub = null; }
+  discordRoomId = null; discordRoomEnabled = false;
+}
+function applyDiscordPresence(){
+  if(!discordRoomId) return;
+  if(discordRoomEnabled) writeDiscordPresence(discordRoomId, discordRoomMid);
+  else clearDiscordPresence(discordRoomId);
 }
 function writeDiscordPresence(rid, mid){
   if(!discordLink || !currentUid || !rid || !mid) return;
@@ -1924,7 +1963,7 @@ window.copyDiscordCode = function(btn){
 };
 // 結果画面のホスト用ボタン: 要求時刻を書き込み、連携Botが合流先／チームVCへ移動する
 function updateDiscordResultButtons(){
-  const show = !!(isMulti && isHost && roomId && discordLink);
+  const show = !!(isMulti && isHost && roomId && discordRoomId === roomId && discordRoomEnabled);
   ['btn-discord-gather','btn-discord-teams','btn-discord-result'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.style.display = show ? '' : 'none';
@@ -1938,9 +1977,18 @@ function loadDiscordOpts(){
   return { autoGather: o.autoGather !== false, resultImage: o.resultImage !== false };
 }
 function syncDiscordConfig(){
-  if(!isMulti || !isHost || !roomId || !discordLink) return;
-  set(ref(db,`rooms/${roomId}/discordConfig`), loadDiscordOpts()).catch(()=>{});
+  if(!isMulti || !isHost || !roomId || !discordRoomEnabled) return;
+  update(ref(db,`rooms/${roomId}/discordConfig`), loadDiscordOpts()).catch(()=>{});
 }
+window.onDiscordEnabledChange = async function(){
+  if(!isMulti || !isHost || !roomId) return;
+  const on = !!document.getElementById('discord-opt-enabled')?.checked;
+  try {
+    await update(ref(db,`rooms/${roomId}/discordConfig`), on ? {enabled:true, ...loadDiscordOpts()} : {enabled:false});
+  } catch(e){
+    alert('設定を保存できませんでした。通信状態を確認してもう一度お試しください。');
+  }
+};
 window.onDiscordOptChange = function(){
   const o = {
     autoGather: !!document.getElementById('discord-opt-autogather')?.checked,
@@ -1952,13 +2000,18 @@ window.onDiscordOptChange = function(){
 function renderDiscordLobbyCard(){
   const card = document.getElementById('discord-lobby-card');
   if(!card) return;
-  const show = !!(isMulti && isHost && roomId && discordLink);
+  const show = !!(isMulti && isHost && roomId);
   card.style.display = show ? '' : 'none';
   if(!show) return;
+  const enabled = discordRoomId === roomId && discordRoomEnabled;
+  document.getElementById('discord-opt-enabled').checked = enabled;
+  document.getElementById('discord-enabled-body').style.display = enabled ? '' : 'none';
+  document.getElementById('discord-enabled-note').textContent = enabled
+    ? (discordLink ? 'ON：連携済みの参加者をドラフト開始時にチームのVCへ移動します。' : 'ON：連携済みの参加者を移動します。あなたも移動したい場合はトップの「🎧 Discord連携」から連携してください。')
+    : 'ONにすると、Discord連携済みの参加者をドラフト開始時にチームのVCへ移動します。使わない部屋はOFFのままで構いません（既定OFF）。';
   const o = loadDiscordOpts();
   document.getElementById('discord-opt-autogather').checked = o.autoGather;
   document.getElementById('discord-opt-resultimage').checked = o.resultImage;
-  syncDiscordConfig();
 }
 // 結果画像をBotへ渡す（rooms/{部屋}/discordResult。Botが通知チャンネルへ投稿して削除する）
 const DISCORD_IMAGE_MAX_B64 = 7 * 1024 * 1024;
@@ -1978,7 +2031,7 @@ async function uploadResultImage(S){
   await set(ref(db,`rooms/${roomId}/discordResult`), {image:b64, mime:'image/png', ts:serverTimestamp()});
 }
 function maybeAutoSendResultImage(S){
-  if(!S || !isMulti || !isHost || !roomId || !discordLink) return;
+  if(!S || !isMulti || !isHost || !roomId || discordRoomId !== roomId || !discordRoomEnabled) return;
   if(!loadDiscordOpts().resultImage) return;
   const key = `${roomId}:${S.draftId||''}:${S.series ? S.series.game : 0}`;
   if(discordResultSentKey === key) return;
