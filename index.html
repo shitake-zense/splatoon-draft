@@ -230,7 +230,10 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--y);}
 .guide-intro{margin:0 0 18px;color:var(--mu);font-size:13px;line-height:1.7;}
 .discord-status{margin:0 0 12px;font-size:13px;line-height:1.7;}
 .discord-code-box{margin-top:12px;font-size:12px;color:var(--mu);}
-.discord-code{display:block;margin:8px 0;padding:10px 12px;background:#0d1420;border:1px solid #344356;border-radius:8px;color:var(--y);font-size:16px;letter-spacing:1px;user-select:all;word-break:break-all;}
+.discord-code{display:block;margin:8px 0;padding:12px;background:#0d1420;border:1px solid #344356;border-radius:8px;color:var(--y);font-size:24px;letter-spacing:4px;text-align:center;user-select:all;word-break:break-all;}
+.discord-steps{margin:0 0 6px;}
+.discord-steps .btn-copy{margin-top:6px;}
+.discord-code-note{margin-top:8px;font-size:11px;color:var(--mu);}
 .guide-section-title{margin:26px 2px 10px;color:var(--tx);font-size:15px;}
 .guide-section-caption{margin:0 2px 12px;color:var(--mu);font-size:12px;}
 .guide-disclosure{padding:0!important;overflow:hidden;}
@@ -713,9 +716,13 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <div id="discord-unlinked">
         <button class="btn-copy" onclick="issueDiscordCode()">🔑 連携コードを発行</button>
         <div id="discord-code-box" class="discord-code-box" style="display:none">
-          <p>Discordで次のコマンドを入力してください（<span id="discord-code-left">10:00</span> 以内）</p>
-          <code id="discord-code-cmd" class="discord-code">/splat link --------</code>
-          <button class="btn-copy" onclick="copyDiscordCommand()">📋 コマンドをコピー</button>
+          <ol class="guide-list discord-steps">
+            <li>Discordの入力欄に <code>/splat link</code> と入力し、候補に出たコマンドを選びます。<br><button class="btn-copy" onclick="copyDiscordText(this,'/splat link')">📋 /splat link をコピー</button></li>
+            <li>出てきた <b>code</b> 欄に、下のコードを貼り付けて送信します（残り <span id="discord-code-left">10:00</span>）。</li>
+          </ol>
+          <code id="discord-code" class="discord-code">--------</code>
+          <button class="btn-copy" onclick="copyDiscordCode(this)">📋 コードをコピー</button>
+          <p class="discord-code-note">※ 普通のメッセージとして送るとコードが他の人に見えてしまいます。必ずコマンドの code 欄に貼り付けてください。</p>
         </div>
       </div>
       <div id="discord-linked" style="display:none">
@@ -725,7 +732,8 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
     <details class="guide-card guide-disclosure"><summary>移動のしくみ・注意</summary><div class="guide-detail-body">
       <ul class="guide-list">
         <li>移動するのは、連携Botが入っているDiscordサーバーで<b>すでにボイスチャンネルに入っている</b>ときだけです。通話に入っていない人を引き込むことはありません。</li>
-        <li>移動先のチャンネルはサーバー管理者が <code>/splat setup</code> で設定します。ホストが「ロビーに戻る」を押すと元のチャンネルへ戻ります（<code>/splat move</code>・<code>/splat back</code> で手動操作も可能）。</li>
+        <li>移動先（合流先・アルファ・ブラボー）はサーバー管理者が <code>/splat setup</code> で設定します。ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先へ集まります。</li>
+        <li>連携済みのホストには、結果画面に「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンが出ます（Discordの <code>/splat back</code>・<code>/splat move</code> でも同じ操作ができます）。</li>
         <li>連携すると、部屋に入ったときに「この部屋にいること」と参加者IDがBot向けに記録されます。Discordアカウントの情報は本人とBotだけが読めます。</li>
         <li>別の端末・ブラウザでも使う場合は、そちらでも連携してください。解除はこの画面か <code>/splat unlink</code> から行えます。</li>
       </ul>
@@ -820,7 +828,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>制限時間</summary><div class="guide-detail-body">制限時間が設定されている場合は時間内に送信してください。時間切れ時は<b>確定済み→仮選択→ランダム</b>の順で自動送信されます。</div></details>
       <details class="guide-card guide-disclosure"><summary>ドラフト後トレード</summary><div class="guide-detail-body">ドラフト後トレードがONのときは、結果画面で<b>各チームの代表者</b>が武器の交換を提案・承認できます（提案が届くと結果画面に表示されます）。</div></details>
       <details class="guide-card guide-disclosure"><summary>ステージの選択</summary><div class="guide-detail-body">ステージ BAN / PICK では、武器ドラフトの前に各チームの代表者が交互にBANしてからPICKします。カウンターピックでは、2試合目以降、前試合の敗者の代表者が未使用のステージを選びます。画像を2回押すと確定します。</div></details>
-      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「ロビーに戻る」を押すと元のVCへ戻ります。チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
+      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先のVCへ集まります。連携済みのホストは、結果画面の「🎧 合流先VCへ集合」「🎧 チームVCへ移動」でいつでも移動できます。合流先・チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
     </div>
 
     <!-- ドラフトの流れ -->
@@ -1715,6 +1723,8 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
   <button class="btn-re" id="btn-save-image" onclick="downloadResultImage()" style="background:var(--y);color:#1a1a2e;border-color:var(--y);">🖼️ 結果画像を保存</button>
   <p class="setting-hint" id="result-image-status" role="status" aria-live="polite"></p>
     <button class="btn-re" id="btn-redraft" onclick="redraftWithSameMembers()" style="display:none;background:var(--pk);color:#1a1a2e;border-color:var(--pk);">🔄 同じメンバーで再ドラフト</button>
+    <button class="btn-re" id="btn-discord-gather" onclick="requestDiscordMove(this,'gather')" style="display:none;">🎧 合流先VCへ集合</button>
+    <button class="btn-re" id="btn-discord-teams" onclick="requestDiscordMove(this,'teams')" style="display:none;">🎧 チームVCへ移動</button>
     <button class="btn-re" onclick="goHome()">↩ モード選択に戻る</button>
   </div>
 </div>
@@ -1864,7 +1874,7 @@ window.issueDiscordCode = async function(){
     return;
   }
   discordCode = {code, expiresAt: Date.now() + DISCORD_CODE_TTL_MS};
-  document.getElementById('discord-code-cmd').textContent = `/splat link ${code}`;
+  document.getElementById('discord-code').textContent = code;
   document.getElementById('discord-code-box').style.display = '';
   const tick = ()=>{
     const left = discordCode ? discordCode.expiresAt - Date.now() : 0;
@@ -1879,10 +1889,44 @@ window.issueDiscordCode = async function(){
   tick();
   discordCodeTimer = setInterval(tick, 1000);
 };
-window.copyDiscordCommand = function(){
+function flashCopied(btn){
+  if(!btn) return;
+  const orig = btn.dataset.label || btn.textContent;
+  btn.dataset.label = orig;
+  btn.textContent = '✅ コピーしました';
+  setTimeout(()=>{ btn.textContent = orig; }, 1500);
+}
+window.copyDiscordText = function(btn, text){
+  navigator.clipboard?.writeText(text).then(()=>flashCopied(btn), ()=>{});
+};
+window.copyDiscordCode = function(btn){
   if(!discordCode) return;
-  const text = `/splat link ${discordCode.code}`;
-  navigator.clipboard?.writeText(text).then(()=>alert('コピーしました。Discordに貼り付けて送信してください。'), ()=>{});
+  navigator.clipboard?.writeText(discordCode.code).then(()=>flashCopied(btn), ()=>{});
+};
+// 結果画面のホスト用ボタン: 要求時刻を書き込み、連携Botが合流先／チームVCへ移動する
+function updateDiscordResultButtons(){
+  const show = !!(isMulti && isHost && roomId && discordLink);
+  ['btn-discord-gather','btn-discord-teams'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = show ? '' : 'none';
+  });
+}
+window.requestDiscordMove = async function(btn, kind){
+  if(!isMulti || !isHost || !roomId) return;
+  const path = kind==='gather' ? 'discordGather' : 'discordTeams';
+  try {
+    await set(ref(db,`rooms/${roomId}/${path}`), serverTimestamp());
+  } catch(e){
+    alert('送信に失敗しました。通信状態を確認してもう一度お試しください。');
+    return;
+  }
+  if(btn){
+    const orig = btn.dataset.label || btn.textContent;
+    btn.dataset.label = orig;
+    btn.textContent = '📨 Botに送信しました';
+    btn.disabled = true;
+    setTimeout(()=>{ btn.textContent = orig; btn.disabled = false; }, 2500);
+  }
 };
 window.unlinkDiscord = async function(){
   if(!currentUid || !discordLink) return;
@@ -1902,6 +1946,7 @@ function renderDiscordLink(message){
   document.getElementById('discord-linked').style.display = linked ? '' : 'none';
   const btn = document.getElementById('discord-mode-btn');
   if(btn) btn.textContent = linked ? '🎧 Discord連携済み' : '🎧 Discord連携';
+  updateDiscordResultButtons();
 }
 
 // 復元時は同期を発火せず、表示だけを入力値に合わせる。
@@ -7616,6 +7661,7 @@ function showResult(){
   if(btnRedraft){
     btnRedraft.style.display = (isMulti && isHost && !seriesActive) ? '' : 'none';
   }
+  updateDiscordResultButtons();
   renderTradeArea();
   renderSeriesArea();
   showScreen('result');
