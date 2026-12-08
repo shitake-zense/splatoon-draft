@@ -232,6 +232,22 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--y);}
 .discord-code-box{margin-top:12px;font-size:12px;color:var(--mu);}
 .discord-code{display:block;margin:8px 0;padding:12px;background:#0d1420;border:1px solid #344356;border-radius:8px;color:var(--y);font-size:24px;letter-spacing:4px;text-align:center;user-select:all;word-break:break-all;}
 .discord-steps{margin:0 0 6px;}
+/* ロビーの「説明を省略（慣れた人向け）」: 説明文・補足だけを隠す（件数・警告・開始できない理由は残す） */
+.lobby-compact-toggle{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;color:var(--mu);margin:0 0 4px;cursor:pointer;user-select:none;}
+.lobby-compact-toggle input{margin:0;}
+#s-lobby.lobby-compact .logo,
+#s-lobby.lobby-compact .privacy-note,
+#s-lobby.lobby-compact .discord-opt-note,
+#s-lobby.lobby-compact .tag-help,
+#s-lobby.lobby-compact .md-cap-hint,
+#s-lobby.lobby-compact .advanced-note,
+#s-lobby.lobby-compact .my-preset-note,
+#s-lobby.lobby-compact .bot-card > p,
+#s-lobby.lobby-compact .setting-hint:not(#stage-pool-count),
+#s-lobby.lobby-compact #pick-order-desc,
+#s-lobby.lobby-compact #lobby-rejoin-info,
+#s-lobby.lobby-compact label > br,
+#s-lobby.lobby-compact small:not(#weapon-filter-summary):not(#ban-genre-note){display:none !important;}
 .discord-lobby-card{border:1px solid #344356;border-radius:10px;padding:12px 14px;margin-bottom:12px;background:rgba(23,31,46,.96);}
 .discord-lobby-card h3{font-size:11px;color:var(--y);margin-bottom:8px;letter-spacing:1px;}
 .discord-vc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
@@ -813,6 +829,8 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>連戦モード（シリーズ）</summary><div class="guide-detail-body">1ルームで<b>複数試合を連続</b>で行います。<b>シリーズ長</b>＝BO3（先取2）／BO5（先取3）／BO7（先取4）／BO9（先取5）。各試合のドラフトが終わったら結果画面で<b>ホストが勝者を入力</b>すると、ステージが変わって次の試合のドラフトが始まります。先取数に達するとシリーズ終了で、<b>戦績ボード</b>（各試合の勝者・ルール・ステージ・両チームの編成一覧）が表示され、<b>「🖼️ シリーズ画像を保存」</b>で全試合を1枚のPNGにまとめて保存できます。</div></details>
       <details class="guide-card guide-disclosure"><summary>連戦のガチルール進行</summary><div class="guide-detail-body"><b>BO3・BO7・BO9</b>＝毎試合ガチルールをランダム。<b>BO5</b>＝1〜4試合目を<b>ガチエリア→ヤグラ→ホコ→アサリ</b>の固定順、5試合目はランダム。<br><b>⚖️ 負けチームがルール設定</b>をONにすると、各試合の<b>敗者が次の試合のガチルールを選びます</b>（2試合目以降。1試合目は上記の自動進行）。<b>選ぶのは「敗者チームの代表者＝そのチームの1ピック目」1人だけ</b>で、その人の名前が結果画面に🎯付きで表示されます（自分が担当なら「あなた」バッジ）。ソロでは操作者が選びます。<br>担当者が席を外しているなど操作できないときは、<b>ホストが代理で決める</b>ボタンからも進められます。</div></details>
       <details class="guide-card guide-disclosure"><summary>武器ロックアウト（連戦のオプション）</summary><div class="guide-detail-body">連戦モードONのときに選べます。<b>一度ピックされた武器は、そのシリーズの次の試合以降ずっと使えなくなります</b>（両チーム共有でプールが枯れていく＝後半ほど選択肢が減る独特のメタ）。BANは各試合ごとにリセットされ、ロックアウトの対象は<b>ピックされた武器だけ</b>です。ドラフト中はロックされた武器が🔒でグレー表示され選べません。</div></details>
+      <details class="guide-card guide-disclosure"><summary>説明を省略（慣れた人向け）</summary><div class="guide-detail-body">ロビー右上の<b>「説明を省略（慣れた人向け）」</b>にチェックを入れると、各設定の説明文や注意書きを隠して、設定項目だけのすっきりした表示になります。件数・警告・開始できない理由は表示されたままです。設定はこの端末に記憶されます。</div></details>
+
       <h3 class="guide-section-title">Discord連携（VC移動・結果画像）</h3>
       <details class="guide-card guide-disclosure"><summary>できること</summary><div class="guide-detail-body">Discordの連携Bot <b>spdraBOT</b> を使うと、ドラフト開始時に参加者を<b>アルファ／ブラボーのボイスチャンネル（VC）へ自動で移動</b>し、終わったら<b>合流先のVCへ集合</b>させられます。結果画像をDiscordのチャンネルへ自動で投稿することもできます。動くのは、連携Botが入っているサーバーで<b>すでにVCに入っている、Discord連携済みの人</b>だけです。</div></details>
       <details class="guide-card guide-disclosure"><summary>最初の準備（サーバーごとに1回）</summary><div class="guide-detail-body"><ol class="guide-list"><li>DiscordサーバーにspdraBOTを招待します。</li><li>「メンバーを移動」権限を持つ人が <code>/splat setup</code> で<b>合流先・アルファ・ブラボーのVC</b>と通知チャンネルを設定します。合流先はアルファかブラボーと同じVCでも構いません。</li><li>移動したい人は、トップの<b>「🎧 Discord連携」</b>でブラウザを連携します（ブラウザごとに1回）。</li></ol></div></details>
@@ -929,6 +947,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
 
 <!-- LOBBY HOST -->
 <div id="s-lobby" class="screen">
+  <label class="lobby-compact-toggle"><input type="checkbox" id="lobby-compact-toggle" onchange="setLobbyCompact(this.checked)"> 説明を省略（慣れた人向け）</label>
   <div class="logo"><h1>SPLATOON DRAFT</h1><p>ロビー — ホスト</p></div>
 
   <div class="lobby-header">
@@ -1280,7 +1299,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
 
   <div class="my-preset-tools">
     <h3>💾 マイプリセット</h3>
-    <p>現在の部屋の設定をこのブラウザに保存します。参加者や部屋番号は保存されません。</p>
+    <p class="my-preset-note">現在の部屋の設定をこのブラウザに保存します。参加者や部屋番号は保存されません。</p>
     <div class="my-preset-actions"><input type="text" id="my-preset-save-name" maxlength="40" placeholder="プリセット名" aria-label="保存するプリセット名"><button type="button" class="btn-re" onclick="saveCurrentPreset(false)">新しく保存</button></div>
     <button type="button" class="btn-re" id="my-preset-overwrite" style="display:none" onclick="saveCurrentPreset(true)">このマイプリセットを上書き保存</button>
     <p id="my-preset-save-status" aria-live="polite"></p>
@@ -2800,7 +2819,21 @@ window.joinRoom = async function(){
 };
 
 // ===== ロビー画面表示 =====
+// ロビー（ホスト）の説明省略表示。端末ごとに記憶する
+const LS_LOBBY_COMPACT_KEY = 'splatoon-draft-lobby-compact';
+function applyLobbyCompact(){
+  let on = false;
+  try { on = localStorage.getItem(LS_LOBBY_COMPACT_KEY) === '1'; } catch(e){}
+  document.getElementById('s-lobby')?.classList.toggle('lobby-compact', on);
+  const cb = document.getElementById('lobby-compact-toggle');
+  if(cb) cb.checked = on;
+}
+window.setLobbyCompact = function(on){
+  try { localStorage.setItem(LS_LOBBY_COMPACT_KEY, on ? '1' : '0'); } catch(e){}
+  applyLobbyCompact();
+};
 function showLobbyHost(){
+  applyLobbyCompact();
   renderRoomPrivacy();
   renderDiscordLobbyCard();
   showScreen('lobby');
