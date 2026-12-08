@@ -41,6 +41,29 @@
           ".validate": "newData.isNumber() && newData.val() >= 0"
         }
       }
+    },
+
+    "discordLinkCodes": {
+      "$code": {
+        ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{8}$/) && (data.exists() ? (data.child('uid').val() === auth.uid && !newData.exists()) : newData.child('uid').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['uid','createdAt']) && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now + 60000"
+      }
+    },
+
+    "discordLinks": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()"
+      }
+    },
+
+    "discordPresence": {
+      "$roomId": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $roomId.matches(/^[A-Z0-9]{6}$/)",
+          ".validate": "newData.hasChildren(['memberId','ts']) && newData.child('memberId').isString() && newData.child('memberId').val().length <= 64 && newData.child('ts').isNumber()"
+        }
+      }
     }
   }
 }

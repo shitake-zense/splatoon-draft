@@ -228,6 +228,9 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--y);}
 .guide-dl dd b{color:var(--y);font-weight:bold;}
 #s-guide .guide-wrap{max-width:760px;}
 .guide-intro{margin:0 0 18px;color:var(--mu);font-size:13px;line-height:1.7;}
+.discord-status{margin:0 0 12px;font-size:13px;line-height:1.7;}
+.discord-code-box{margin-top:12px;font-size:12px;color:var(--mu);}
+.discord-code{display:block;margin:8px 0;padding:10px 12px;background:#0d1420;border:1px solid #344356;border-radius:8px;color:var(--y);font-size:16px;letter-spacing:1px;user-select:all;word-break:break-all;}
 .guide-section-title{margin:26px 2px 10px;color:var(--tx);font-size:15px;}
 .guide-section-caption{margin:0 2px 12px;color:var(--mu);font-size:12px;}
 .guide-disclosure{padding:0!important;overflow:hidden;}
@@ -695,6 +698,39 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
   <div class="mode-links">
     <button class="btn-re" onclick="showScreen('guide')">📖 使い方を見る</button>
     <button class="btn-re" onclick="showStatsScreen()">📊 武器の統計を見る</button>
+    <button class="btn-re" id="discord-mode-btn" onclick="showScreen('discord')">🎧 Discord連携</button>
+  </div>
+</div>
+
+<!-- DISCORD 連携（連携Botが VC を自動移動） -->
+<div id="s-discord" class="screen">
+  <div class="logo"><h1>SPLATOON DRAFT</h1><p>Discord連携</p></div>
+  <div class="guide-wrap">
+    <p class="guide-intro">Discordアカウントを連携すると、ドラフト開始時に連携Botがあなたをチームのボイスチャンネルへ移動します。連携は<b>このブラウザ</b>ごとに1回だけです。</p>
+    <div class="guide-card">
+      <h3>連携の状態</h3>
+      <p id="discord-status" class="discord-status">確認中…</p>
+      <div id="discord-unlinked">
+        <button class="btn-copy" onclick="issueDiscordCode()">🔑 連携コードを発行</button>
+        <div id="discord-code-box" class="discord-code-box" style="display:none">
+          <p>Discordで次のコマンドを入力してください（<span id="discord-code-left">10:00</span> 以内）</p>
+          <code id="discord-code-cmd" class="discord-code">/splat link --------</code>
+          <button class="btn-copy" onclick="copyDiscordCommand()">📋 コマンドをコピー</button>
+        </div>
+      </div>
+      <div id="discord-linked" style="display:none">
+        <button class="btn-copy" onclick="unlinkDiscord()">連携を解除</button>
+      </div>
+    </div>
+    <details class="guide-card guide-disclosure"><summary>移動のしくみ・注意</summary><div class="guide-detail-body">
+      <ul class="guide-list">
+        <li>移動するのは、連携Botが入っているDiscordサーバーで<b>すでにボイスチャンネルに入っている</b>ときだけです。通話に入っていない人を引き込むことはありません。</li>
+        <li>移動先のチャンネルはサーバー管理者が <code>/splat setup</code> で設定します。ホストが「ロビーに戻る」を押すと元のチャンネルへ戻ります（<code>/splat move</code>・<code>/splat back</code> で手動操作も可能）。</li>
+        <li>連携すると、部屋に入ったときに「この部屋にいること」と参加者IDがBot向けに記録されます。Discordアカウントの情報は本人とBotだけが読めます。</li>
+        <li>別の端末・ブラウザでも使う場合は、そちらでも連携してください。解除はこの画面か <code>/splat unlink</code> から行えます。</li>
+      </ul>
+    </div></details>
+    <button class="btn-re" onclick="showScreen('mode')">← トップに戻る</button>
   </div>
 </div>
 
@@ -784,6 +820,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>制限時間</summary><div class="guide-detail-body">制限時間が設定されている場合は時間内に送信してください。時間切れ時は<b>確定済み→仮選択→ランダム</b>の順で自動送信されます。</div></details>
       <details class="guide-card guide-disclosure"><summary>ドラフト後トレード</summary><div class="guide-detail-body">ドラフト後トレードがONのときは、結果画面で<b>各チームの代表者</b>が武器の交換を提案・承認できます（提案が届くと結果画面に表示されます）。</div></details>
       <details class="guide-card guide-disclosure"><summary>ステージの選択</summary><div class="guide-detail-body">ステージ BAN / PICK では、武器ドラフトの前に各チームの代表者が交互にBANしてからPICKします。カウンターピックでは、2試合目以降、前試合の敗者の代表者が未使用のステージを選びます。画像を2回押すと確定します。</div></details>
+      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「ロビーに戻る」を押すと元のVCへ戻ります。チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
     </div>
 
     <!-- ドラフトの流れ -->
@@ -1699,7 +1736,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
 </div><!-- /app -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, onValue, get, update, remove, increment }
+import { getDatabase, ref, set, onValue, get, update, remove, increment, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { getAuth, signInAnonymously }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -1763,12 +1800,108 @@ function saveMemberId(rid, mid){
     all[rid] = { memberId: mid };
     localStorage.setItem(LS_MEMBERS_KEY, JSON.stringify(all));
   } catch(e){ /* localStorage 不可環境では引き継ぎ無しで続行 */ }
+  writeDiscordPresence(rid, mid); // Discord連携済みなら連携Bot向けに在室を記録
 }
 function clearSavedMemberId(rid){
   try {
     const all = loadSavedMembers();
     if(all[rid]){ delete all[rid]; localStorage.setItem(LS_MEMBERS_KEY, JSON.stringify(all)); }
   } catch(e){ /* no-op */ }
+  clearDiscordPresence(rid);
+}
+
+// ===== Discord連携（連携Botが VC を自動移動） =====
+// discordLinkCodes/{code}       … 本人のuidで発行（10分で失効）。Botが /splat link で消費する
+// discordLinks/{uid}            … Botだけが書く。本人は読む・削除のみ
+// discordPresence/{room}/{uid}  … 連携済みのときだけ本人が書く {memberId, ts}
+// rooms/ のスキーマは変更しない（Botは state/members の team を読むだけ）
+const DISCORD_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const DISCORD_CODE_TTL_MS = 10*60*1000;
+let discordLink = null;      // {discordId, name} | null
+let discordLinkUnsub = null;
+let discordCode = null;      // {code, expiresAt}
+let discordCodeTimer = null;
+function watchDiscordLink(){
+  if(!currentUid || discordLinkUnsub) return;
+  discordLinkUnsub = onValue(ref(db,`discordLinks/${currentUid}`), snap=>{
+    const v = snap.val();
+    discordLink = (v && v.discordId) ? v : null;
+    if(discordLink){
+      clearDiscordCode(false);
+      if(roomId && myMemberId) writeDiscordPresence(roomId, myMemberId);
+    }
+    renderDiscordLink();
+  }, ()=>{ discordLink = null; renderDiscordLink(); });
+}
+function writeDiscordPresence(rid, mid){
+  if(!discordLink || !currentUid || !rid || !mid) return;
+  set(ref(db,`discordPresence/${rid}/${currentUid}`), {memberId:mid, ts:serverTimestamp()}).catch(()=>{});
+}
+function clearDiscordPresence(rid){
+  if(!discordLink || !currentUid || !rid) return;
+  remove(ref(db,`discordPresence/${rid}/${currentUid}`)).catch(()=>{});
+}
+function newDiscordCode(){
+  const buf = new Uint32Array(8);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, n=>DISCORD_CODE_ALPHABET[n % DISCORD_CODE_ALPHABET.length]).join('');
+}
+function clearDiscordCode(removeRemote){
+  if(discordCodeTimer){ clearInterval(discordCodeTimer); discordCodeTimer = null; }
+  if(removeRemote && discordCode) remove(ref(db,`discordLinkCodes/${discordCode.code}`)).catch(()=>{});
+  discordCode = null;
+  const box = document.getElementById('discord-code-box');
+  if(box) box.style.display = 'none';
+}
+window.issueDiscordCode = async function(){
+  if(!currentUid){ alert('認証の準備中です。少し待ってからもう一度お試しください。'); return; }
+  clearDiscordCode(true);
+  const code = newDiscordCode();
+  try {
+    await set(ref(db,`discordLinkCodes/${code}`), {uid:currentUid, createdAt:serverTimestamp()});
+  } catch(e){
+    alert('連携コードの発行に失敗しました。通信状態を確認してもう一度お試しください。');
+    return;
+  }
+  discordCode = {code, expiresAt: Date.now() + DISCORD_CODE_TTL_MS};
+  document.getElementById('discord-code-cmd').textContent = `/splat link ${code}`;
+  document.getElementById('discord-code-box').style.display = '';
+  const tick = ()=>{
+    const left = discordCode ? discordCode.expiresAt - Date.now() : 0;
+    if(left <= 0){
+      clearDiscordCode(true);
+      renderDiscordLink('コードの期限が切れました。もう一度発行してください。');
+      return;
+    }
+    const sec = Math.ceil(left/1000);
+    document.getElementById('discord-code-left').textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+  };
+  tick();
+  discordCodeTimer = setInterval(tick, 1000);
+};
+window.copyDiscordCommand = function(){
+  if(!discordCode) return;
+  const text = `/splat link ${discordCode.code}`;
+  navigator.clipboard?.writeText(text).then(()=>alert('コピーしました。Discordに貼り付けて送信してください。'), ()=>{});
+};
+window.unlinkDiscord = async function(){
+  if(!currentUid || !discordLink) return;
+  if(!confirm('Discord連携を解除しますか？\n以降、ドラフト開始時にVCへ自動移動しなくなります。')) return;
+  if(roomId) clearDiscordPresence(roomId);
+  try { await remove(ref(db,`discordLinks/${currentUid}`)); }
+  catch(e){ alert('解除に失敗しました。Discordで /splat unlink を実行しても解除できます。'); }
+};
+function renderDiscordLink(message){
+  const st = document.getElementById('discord-status');
+  if(!st) return;
+  const linked = !!discordLink;
+  st.innerHTML = linked
+    ? `✅ 連携済み：<b>@${esc(discordLink.name||'Discordアカウント')}</b>`
+    : esc(message || '未連携です。コードを発行し、Discordで入力してください。');
+  document.getElementById('discord-unlinked').style.display = linked ? 'none' : '';
+  document.getElementById('discord-linked').style.display = linked ? '' : 'none';
+  const btn = document.getElementById('discord-mode-btn');
+  if(btn) btn.textContent = linked ? '🎧 Discord連携済み' : '🎧 Discord連携';
 }
 
 // 復元時は同期を発火せず、表示だけを入力値に合わせる。
@@ -2000,7 +2133,7 @@ function clampTimeLimit(v){
 }
 
 function showScreen(n){
-  ['mode','guide','stats','create','join','lobby','lobby-wait','member-draft','weapon-pick','setup','draft','result'].forEach(s=>
+  ['mode','guide','stats','discord','create','join','lobby','lobby-wait','member-draft','weapon-pick','setup','draft','result'].forEach(s=>
     document.getElementById('s-'+s).classList.toggle('active',s===n)
   );
   if(n==='guide') window.scrollTo?.(0,0);
@@ -2076,6 +2209,7 @@ async function loadData(){
   try {
     document.getElementById('lmsg').textContent = '認証と武器データの準備中...';
     const [,res] = await Promise.all([initAuth(),fetch(WEAPONS_JSON)]);
+    watchDiscordLink();
     if(!res.ok) throw new Error('weapons.json 読み込み失敗: '+res.status);
     const data = await res.json();
     // スキーマ検証: 必須キー欠損・型不正・key重複のエントリは除外して警告
