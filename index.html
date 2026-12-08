@@ -232,6 +232,12 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--y);}
 .discord-code-box{margin-top:12px;font-size:12px;color:var(--mu);}
 .discord-code{display:block;margin:8px 0;padding:12px;background:#0d1420;border:1px solid #344356;border-radius:8px;color:var(--y);font-size:24px;letter-spacing:4px;text-align:center;user-select:all;word-break:break-all;}
 .discord-steps{margin:0 0 6px;}
+.discord-lobby-card{border:1px solid #344356;border-radius:10px;padding:12px 14px;margin-bottom:12px;background:rgba(23,31,46,.96);}
+.discord-lobby-card h3{font-size:11px;color:var(--y);margin-bottom:8px;letter-spacing:1px;}
+.discord-vc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.discord-opt{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;margin:6px 0;cursor:pointer;}
+.discord-opt input{margin-top:3px;}
+.discord-opt-note{font-size:11px;color:var(--mu);margin-top:6px;}
 .discord-steps .btn-copy{margin-top:6px;}
 .discord-code-note{margin-top:8px;font-size:11px;color:var(--mu);}
 .guide-section-title{margin:26px 2px 10px;color:var(--tx);font-size:15px;}
@@ -733,7 +739,8 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <ul class="guide-list">
         <li>移動するのは、連携Botが入っているDiscordサーバーで<b>すでにボイスチャンネルに入っている</b>ときだけです。通話に入っていない人を引き込むことはありません。</li>
         <li>移動先（合流先・アルファ・ブラボー）はサーバー管理者が <code>/splat setup</code> で設定します。ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先へ集まります。</li>
-        <li>連携済みのホストには、結果画面に「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンが出ます（Discordの <code>/splat back</code>・<code>/splat move</code> でも同じ操作ができます）。</li>
+        <li>連携済みのホストには、ロビーと結果画面に「🎧 合流先VCへ集合」「🎧 チームVCへ移動」ボタンが出ます（Discordの <code>/splat back</code>・<code>/splat move</code> でも同じ操作ができます）。</li>
+        <li>ホストはロビーの「🎧 DISCORD」欄で、再ドラフト時の自動集合と、結果画像の自動送信をON/OFFできます（どちらも既定ON）。結果画像はBotの通知チャンネルに投稿されます。</li>
         <li>連携すると、部屋に入ったときに「この部屋にいること」と参加者IDがBot向けに記録されます。Discordアカウントの情報は本人とBotだけが読めます。</li>
         <li>別の端末・ブラウザでも使う場合は、そちらでも連携してください。解除はこの画面か <code>/splat unlink</code> から行えます。</li>
       </ul>
@@ -828,7 +835,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
       <details class="guide-card guide-disclosure"><summary>制限時間</summary><div class="guide-detail-body">制限時間が設定されている場合は時間内に送信してください。時間切れ時は<b>確定済み→仮選択→ランダム</b>の順で自動送信されます。</div></details>
       <details class="guide-card guide-disclosure"><summary>ドラフト後トレード</summary><div class="guide-detail-body">ドラフト後トレードがONのときは、結果画面で<b>各チームの代表者</b>が武器の交換を提案・承認できます（提案が届くと結果画面に表示されます）。</div></details>
       <details class="guide-card guide-disclosure"><summary>ステージの選択</summary><div class="guide-detail-body">ステージ BAN / PICK では、武器ドラフトの前に各チームの代表者が交互にBANしてからPICKします。カウンターピックでは、2試合目以降、前試合の敗者の代表者が未使用のステージを選びます。画像を2回押すと確定します。</div></details>
-      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先のVCへ集まります。連携済みのホストは、結果画面の「🎧 合流先VCへ集合」「🎧 チームVCへ移動」でいつでも移動できます。合流先・チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
+      <details class="guide-card guide-disclosure"><summary>Discord連携（VCの自動移動）</summary><div class="guide-detail-body">トップの<b>「🎧 Discord連携」</b>で連携コードを発行し、Discordで <code>/splat link コード</code> を入力すると、このブラウザが連携されます（1回だけ）。連携Botが入っているサーバーのVCにいる状態でドラフトが始まると、自分のチームのVCへ自動で移動し、ホストが「同じメンバーで再ドラフト」か「ロビーに戻る」を押すと合流先のVCへ集まります。連携済みのホストは、ロビーと結果画面の「🎧 合流先VCへ集合」「🎧 チームVCへ移動」でいつでも移動でき、ロビーの「🎧 DISCORD」欄で再ドラフト時の自動集合と結果画像の自動送信をON/OFFできます。合流先・チームのVCはサーバー管理者が <code>/splat setup</code> で設定します。</div></details>
     </div>
 
     <!-- ドラフトの流れ -->
@@ -938,6 +945,17 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
     <div class="member-list" id="member-list">
       <span style="font-size:12px;color:var(--mu)">参加待ち <span class="dot-anim"><span></span><span></span><span></span></span></span>
     </div>
+  </div>
+
+  <div class="discord-lobby-card" id="discord-lobby-card" style="display:none">
+    <h3>🎧 DISCORD（VC移動）</h3>
+    <div class="discord-vc-btns">
+      <button class="btn-copy" onclick="requestDiscordMove(this,'gather')">🎧 合流先VCへ集合</button>
+      <button class="btn-copy" onclick="requestDiscordMove(this,'teams')">🎧 チームVCへ移動</button>
+    </div>
+    <label class="discord-opt"><input type="checkbox" id="discord-opt-autogather" onchange="onDiscordOptChange()"> 再ドラフト・ロビーに戻るときに合流先VCへ自動で集合</label>
+    <label class="discord-opt"><input type="checkbox" id="discord-opt-resultimage" onchange="onDiscordOptChange()"> 結果画像をDiscordの通知チャンネルへ自動で送信</label>
+    <p class="discord-opt-note">チームVCへの移動はロビーのチーム割り当てで行います。設定はこの端末に保存されます。</p>
   </div>
 
   <div class="bot-card" id="bot-card" style="display:none">
@@ -1725,6 +1743,7 @@ input[type=text],input[type=number],select{min-height:42px;background:#0f1724;bo
     <button class="btn-re" id="btn-redraft" onclick="redraftWithSameMembers()" style="display:none;background:var(--pk);color:#1a1a2e;border-color:var(--pk);">🔄 同じメンバーで再ドラフト</button>
     <button class="btn-re" id="btn-discord-gather" onclick="requestDiscordMove(this,'gather')" style="display:none;">🎧 合流先VCへ集合</button>
     <button class="btn-re" id="btn-discord-teams" onclick="requestDiscordMove(this,'teams')" style="display:none;">🎧 チームVCへ移動</button>
+    <button class="btn-re" id="btn-discord-result" onclick="sendResultImageToDiscord(this)" style="display:none;">🖼️ 結果画像をDiscordへ送信</button>
     <button class="btn-re" onclick="goHome()">↩ モード選択に戻る</button>
   </div>
 </div>
@@ -1906,11 +1925,81 @@ window.copyDiscordCode = function(btn){
 // 結果画面のホスト用ボタン: 要求時刻を書き込み、連携Botが合流先／チームVCへ移動する
 function updateDiscordResultButtons(){
   const show = !!(isMulti && isHost && roomId && discordLink);
-  ['btn-discord-gather','btn-discord-teams'].forEach(id=>{
+  ['btn-discord-gather','btn-discord-teams','btn-discord-result'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.style.display = show ? '' : 'none';
   });
 }
+// ホスト用のDiscord設定（端末ごと）。部屋に discordConfig として写し、Botが参照する
+const LS_DISCORD_OPTS_KEY = 'splatoon-draft-discord-opts';
+function loadDiscordOpts(){
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(LS_DISCORD_OPTS_KEY) || '{}') || {}; } catch(e){}
+  return { autoGather: o.autoGather !== false, resultImage: o.resultImage !== false };
+}
+function syncDiscordConfig(){
+  if(!isMulti || !isHost || !roomId || !discordLink) return;
+  set(ref(db,`rooms/${roomId}/discordConfig`), loadDiscordOpts()).catch(()=>{});
+}
+window.onDiscordOptChange = function(){
+  const o = {
+    autoGather: !!document.getElementById('discord-opt-autogather')?.checked,
+    resultImage: !!document.getElementById('discord-opt-resultimage')?.checked,
+  };
+  try { localStorage.setItem(LS_DISCORD_OPTS_KEY, JSON.stringify(o)); } catch(e){}
+  syncDiscordConfig();
+};
+function renderDiscordLobbyCard(){
+  const card = document.getElementById('discord-lobby-card');
+  if(!card) return;
+  const show = !!(isMulti && isHost && roomId && discordLink);
+  card.style.display = show ? '' : 'none';
+  if(!show) return;
+  const o = loadDiscordOpts();
+  document.getElementById('discord-opt-autogather').checked = o.autoGather;
+  document.getElementById('discord-opt-resultimage').checked = o.resultImage;
+  syncDiscordConfig();
+}
+// 結果画像をBotへ渡す（rooms/{部屋}/discordResult。Botが通知チャンネルへ投稿して削除する）
+const DISCORD_IMAGE_MAX_B64 = 7 * 1024 * 1024;
+let discordResultSentKey = null;
+function blobToBase64(blob){
+  return new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(String(r.result).split(',')[1] || '');
+    r.onerror = ()=>reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+async function uploadResultImage(S){
+  const blob = await renderResultImageBlob(S);
+  const b64 = await blobToBase64(blob);
+  if(!b64 || b64.length > DISCORD_IMAGE_MAX_B64) throw new Error('画像が大きすぎます');
+  await set(ref(db,`rooms/${roomId}/discordResult`), {image:b64, mime:'image/png', ts:serverTimestamp()});
+}
+function maybeAutoSendResultImage(S){
+  if(!S || !isMulti || !isHost || !roomId || !discordLink) return;
+  if(!loadDiscordOpts().resultImage) return;
+  const key = `${roomId}:${S.draftId||''}:${S.series ? S.series.game : 0}`;
+  if(discordResultSentKey === key) return;
+  discordResultSentKey = key;
+  uploadResultImage(S).catch(e=>console.warn('[discord result image]', e));
+}
+window.sendResultImageToDiscord = async function(btn){
+  if(!state || !isMulti || !isHost || !roomId) return;
+  const orig = btn ? (btn.dataset.label || btn.textContent) : '';
+  if(btn){ btn.dataset.label = orig; btn.disabled = true; btn.textContent = '送信中…'; }
+  try {
+    await uploadResultImage(state);
+    if(btn) btn.textContent = '📨 Botに送信しました';
+  } catch(e){
+    console.error('[sendResultImageToDiscord]', e);
+    alert('結果画像を送信できませんでした: ' + (e && e.message || e));
+    if(btn) btn.textContent = orig;
+  } finally {
+    if(btn) setTimeout(()=>{ btn.textContent = orig; btn.disabled = false; }, 2500);
+  }
+};
 window.requestDiscordMove = async function(btn, kind){
   if(!isMulti || !isHost || !roomId) return;
   const path = kind==='gather' ? 'discordGather' : 'discordTeams';
@@ -1947,6 +2036,7 @@ function renderDiscordLink(message){
   const btn = document.getElementById('discord-mode-btn');
   if(btn) btn.textContent = linked ? '🎧 Discord連携済み' : '🎧 Discord連携';
   updateDiscordResultButtons();
+  renderDiscordLobbyCard();
 }
 
 // 復元時は同期を発火せず、表示だけを入力値に合わせる。
@@ -2659,6 +2749,7 @@ window.joinRoom = async function(){
 // ===== ロビー画面表示 =====
 function showLobbyHost(){
   renderRoomPrivacy();
+  renderDiscordLobbyCard();
   showScreen('lobby');
   updateStartButton();
   // 離脱したメンバーへの案内を team-assign-card の下に表示
@@ -7662,6 +7753,7 @@ function showResult(){
     btnRedraft.style.display = (isMulti && isHost && !seriesActive) ? '' : 'none';
   }
   updateDiscordResultButtons();
+  maybeAutoSendResultImage(S);
   renderTradeArea();
   renderSeriesArea();
   showScreen('result');
@@ -7683,6 +7775,153 @@ function _wmRoundRect(ctx,x,y,w,h,r){
   ctx.arcTo(x,y,x+w,y,r);
   ctx.closePath();
 }
+// 結果画像（PNG）を生成する。保存ボタンとDiscord送信で共用。
+async function renderResultImageBlob(S){
+  if(document.fonts && document.fonts.ready){ try{ await document.fonts.ready; }catch(e){} }
+  const sortByOrder = S.pickMode==='individual' || S.pickMode==='enemy';
+  const playerName = id => (id && (S.members||{})[id] && (S.members||{})[id].name) || null;
+
+  // 各チームの行データ（enemyモードでも S.picks は各チームの使用ロードアウトなのでそのまま描画）
+  const buildRows = (t) => {
+    const rows=[];
+    rows.push({type:'team', text:(t==='alpha'?S.an:S.bn), team:t});
+    rows.push({type:'label', text:'BAN'});
+    const bans=S.bans[t]||[];
+    if(!bans.length) rows.push({type:'none'});
+    else bans.forEach(w=>rows.push({type:'item', img:w.imgUrl, name:banDispName(w), prefix:playerName(w.memberId), ban:true}));
+    if(S.pickMode==='banonly') return rows; // BANのみは PICK 欄を出さない
+    rows.push({type:'label', text:'PICK'});
+    let picks=S.picks[t]||[];
+    if(sortByOrder){
+      const order=t==='alpha'?(S.pickOrderAlpha||[]):(S.pickOrderBravo||[]);
+      const om={}; order.forEach((id,i)=>om[id]=i);
+      picks=[...picks].sort((a,b)=>((a.memberId?(om[a.memberId]??99):99)-(b.memberId?(om[b.memberId]??99):99)));
+    }
+    if(!picks.length) rows.push({type:'none'});
+    else picks.forEach(w=>rows.push({type:'item', img:w.imgUrl, name:w.name, prefix:playerName(w.memberId)}));
+    return rows;
+  };
+  const colA=buildRows('alpha'), colB=buildRows('bravo');
+
+  // 画像プリロード（同一オリジン → tainted にならない）。失敗時は null。
+  const loadImg = src => new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=src; });
+  const stageImg = await loadImg(stageImgUrl(S.stageJa));
+  const items=[...colA,...colB].filter(r=>r.type==='item');
+  const loaded=await Promise.all(items.map(r=>loadImg(r.img)));
+  const imgMap=new Map(); items.forEach((r,i)=>imgMap.set(r,loaded[i]));
+
+  // レイアウト（論理px）
+  const W=900, P=28, headerH=170;
+  const chBand = S.challenge ? 44 : 0; // お題バンドの高さ
+  const colW=(W-P*3)/2;
+  const rowH=ty=>ty==='team'?34:ty==='label'?26:ty==='item'?38:ty==='none'?28:30;
+  const colHeight=rows=>rows.reduce((h,r)=>h+rowH(r.type),0);
+  const H=headerH+chBand+Math.max(colHeight(colA),colHeight(colB))+P;
+
+  const scale=2;
+  const canvas=document.createElement('canvas');
+  canvas.width=W*scale; canvas.height=H*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+
+  ctx.fillStyle='#1a1a2e'; ctx.fillRect(0,0,W,H);
+
+  // ヘッダー: ステージ画像を cover 描画＋暗転オーバーレイ
+  if(stageImg){
+    const ar=stageImg.width/stageImg.height, tr=W/headerH;
+    let dw,dh,dx,dy;
+    if(ar>tr){ dh=headerH; dw=dh*ar; dx=(W-dw)/2; dy=0; } else { dw=W; dh=dw/ar; dx=0; dy=(headerH-dh)/2; }
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,headerH); ctx.clip();
+    ctx.globalAlpha=0.55; ctx.drawImage(stageImg,dx,dy,dw,dh); ctx.globalAlpha=1; ctx.restore();
+  }
+  const grad=ctx.createLinearGradient(0,0,0,headerH);
+  grad.addColorStop(0,'rgba(10,10,46,0.25)'); grad.addColorStop(1,'rgba(10,10,46,0.88)');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,headerH);
+
+  ctx.textAlign='center';
+  ctx.fillStyle='#F5E642'; ctx.font="bold 34px 'Zen Dots', sans-serif";
+  ctx.fillText('DRAFT COMPLETE', W/2, 58);
+  ctx.fillStyle='#ffffff'; ctx.font="bold 22px 'M PLUS Rounded 1c', sans-serif";
+  ctx.fillText(S.rule||'', W/2, 102);
+  ctx.fillStyle='#e0e0e0'; ctx.font="16px 'M PLUS Rounded 1c', sans-serif";
+  ctx.fillText('📍 '+(S.stageJa||''), W/2, 130);
+
+  // ルーム設定の概要（小さめ）
+  const PO_LABELS={alt:'交互',snake:'スネーク',snake_classic:'クラシックスネーク',snake_mid:'ミドルスネーク',a121:'バランス',a211:'前重ね',sim:'同時ピック'};
+  const PM_LABELS={individual:'個人ピック',team:'代表者ピック',enemy:'相手ピック',gacha:'ガチャ',banonly:'BANのみ'};
+  const isSim=(S.seq||[]).some(st=>st.team==='both');
+  const poLabel=(S.pickMode==='banonly'||S.pickMode==='gacha') ? '' : (PO_LABELS[S.pickOrder] || (isSim?'同時ピック':''));
+  const effIndividualBan=(usesIndividualBan(S.pickMode,S.banMode));
+  const _bg=S.banGenres||{};
+  const _gp=[]; if(_bg.cat>0)_gp.push(`武器種${_bg.cat}`); if(_bg.sub>0)_gp.push(`サブ${_bg.sub}`); if(_bg.special>0)_gp.push(`スペ${_bg.special}`);
+  const banLabel=(banTotalLimit(S)>0)
+    ?((effIndividualBan?`個人BAN×${S.bc}`:`代表者BAN×${S.bc}`)+(_gp.length?`(+${_gp.join('・')})`:''))
+    :'BANなし';
+  const efc=S.excludeFilter?((S.excludeFilter.cats||[]).length+(S.excludeFilter.subs||[]).length+(S.excludeFilter.specials||[]).length):0;
+  const parts=[`${S.ts}vs${S.ts}`, PM_LABELS[S.pickMode], poLabel, banLabel];
+  if(S.timeLimitEnabled) parts.push(`制限${S.timeLimitSec}秒`);
+  if(S.stdOnly) parts.push('標準のみ');
+  if(S.showReplica && !S.stdOnly) parts.push('レプリカ含む');
+  if(S.allowMirror && S.pickMode!=='gacha' && S.pickMode!=='banonly') parts.push('同武器可');
+  if(efc>0) parts.push(`絞り込み${efc}件`);
+  const settingsLine=parts.filter(Boolean).join('  ・  ');
+  ctx.fillStyle='#9aa3bd'; ctx.font="12px 'M PLUS Rounded 1c', sans-serif";
+  ctx.fillText(_wmTruncate(ctx, settingsLine, W-48), W/2, 154);
+
+  // お題バンド（あれば）：お題ラベル＋両チームの達成○×
+  if(chBand>0){
+    const by=headerH, bh=chBand;
+    ctx.fillStyle='#0f1729'; ctx.fillRect(0,by,W,bh);
+    ctx.fillStyle='#F5E642'; ctx.fillRect(0,by,4,bh);
+    const ra=evaluateChallenge(S,'alpha'), rb=evaluateChallenge(S,'bravo');
+    const mark=r=> r===null?'―':(r?'○':'×');
+    ctx.textAlign='left';
+    ctx.fillStyle='#F5E642'; ctx.font="bold 15px 'M PLUS Rounded 1c', sans-serif";
+    ctx.fillText(_wmTruncate(ctx, '🎯 お題：'+(S.challenge.label||''), W-360), P, by+27);
+    ctx.textAlign='right';
+    ctx.fillStyle='#e0e0e0'; ctx.font="13px 'M PLUS Rounded 1c', sans-serif";
+    ctx.fillText(`${_wmTruncate(ctx,S.an,90)} ${mark(ra)}   ${_wmTruncate(ctx,S.bn,90)} ${mark(rb)}`, W-P, by+27);
+  }
+
+  const drawCol=(rows,x)=>{
+    let y=headerH+chBand+12; ctx.textAlign='left';
+    rows.forEach(r=>{
+      if(r.type==='team'){
+        ctx.fillStyle=r.team==='alpha'?'#4A90E2':'#E8630A';
+        ctx.font="bold 18px 'Zen Dots', sans-serif";
+        ctx.fillText(_wmTruncate(ctx,r.text,colW), x, y+22);
+      } else if(r.type==='label'){
+        ctx.fillStyle='#a0a8c0'; ctx.font="bold 12px 'M PLUS Rounded 1c', sans-serif";
+        ctx.fillText(r.text, x, y+18);
+      } else if(r.type==='none'){
+        ctx.fillStyle='#a0a8c0'; ctx.font="12px 'M PLUS Rounded 1c', sans-serif";
+        ctx.fillText('なし', x+4, y+18);
+      } else if(r.type==='item'){
+        const im=imgMap.get(r), icon=30, pad=6;
+        ctx.fillStyle='#0f1729'; _wmRoundRect(ctx,x,y+2,colW,34,6); ctx.fill();
+        if(im) ctx.drawImage(im,x+pad,y+4,icon,icon);
+        else { ctx.fillStyle='#22304a'; ctx.fillRect(x+pad,y+4,icon,icon); }
+        let tx=x+pad+icon+8;
+        if(r.prefix){
+          ctx.fillStyle='#a0a8c0'; ctx.font="11px 'M PLUS Rounded 1c', sans-serif";
+          const pfx=_wmTruncate(ctx, r.prefix+': ', colW-icon-pad-16);
+          ctx.fillText(pfx, tx, y+23); tx+=ctx.measureText(pfx).width+2;
+        }
+        ctx.fillStyle=r.ban?'#ff6b6b':'#f0f0f0';
+        ctx.font="14px 'M PLUS Rounded 1c', sans-serif";
+        ctx.fillText(_wmTruncate(ctx, r.name, x+colW-tx-pad), tx, y+24);
+      }
+      y+=rowH(r.type);
+    });
+  };
+  drawCol(colA, P);
+  drawCol(colB, P+colW+P);
+
+  const blob = await new Promise(res=>canvas.toBlob(res,'image/png'));
+  if(!blob) throw new Error('toBlob が null を返しました');
+  return blob;
+}
+
 window.downloadResultImage = async function(){
   const S = state;
   if(!S || !S.seq) return;
@@ -7692,148 +7931,7 @@ window.downloadResultImage = async function(){
   if(status) status.textContent='画像を生成しています…';
   if(btn){ btn.disabled=true; btn.textContent='生成中…'; }
   try {
-    if(document.fonts && document.fonts.ready){ try{ await document.fonts.ready; }catch(e){} }
-    const sortByOrder = S.pickMode==='individual' || S.pickMode==='enemy';
-    const playerName = id => (id && (S.members||{})[id] && (S.members||{})[id].name) || null;
-
-    // 各チームの行データ（enemyモードでも S.picks は各チームの使用ロードアウトなのでそのまま描画）
-    const buildRows = (t) => {
-      const rows=[];
-      rows.push({type:'team', text:(t==='alpha'?S.an:S.bn), team:t});
-      rows.push({type:'label', text:'BAN'});
-      const bans=S.bans[t]||[];
-      if(!bans.length) rows.push({type:'none'});
-      else bans.forEach(w=>rows.push({type:'item', img:w.imgUrl, name:banDispName(w), prefix:playerName(w.memberId), ban:true}));
-      if(S.pickMode==='banonly') return rows; // BANのみは PICK 欄を出さない
-      rows.push({type:'label', text:'PICK'});
-      let picks=S.picks[t]||[];
-      if(sortByOrder){
-        const order=t==='alpha'?(S.pickOrderAlpha||[]):(S.pickOrderBravo||[]);
-        const om={}; order.forEach((id,i)=>om[id]=i);
-        picks=[...picks].sort((a,b)=>((a.memberId?(om[a.memberId]??99):99)-(b.memberId?(om[b.memberId]??99):99)));
-      }
-      if(!picks.length) rows.push({type:'none'});
-      else picks.forEach(w=>rows.push({type:'item', img:w.imgUrl, name:w.name, prefix:playerName(w.memberId)}));
-      return rows;
-    };
-    const colA=buildRows('alpha'), colB=buildRows('bravo');
-
-    // 画像プリロード（同一オリジン → tainted にならない）。失敗時は null。
-    const loadImg = src => new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=src; });
-    const stageImg = await loadImg(stageImgUrl(S.stageJa));
-    const items=[...colA,...colB].filter(r=>r.type==='item');
-    const loaded=await Promise.all(items.map(r=>loadImg(r.img)));
-    const imgMap=new Map(); items.forEach((r,i)=>imgMap.set(r,loaded[i]));
-
-    // レイアウト（論理px）
-    const W=900, P=28, headerH=170;
-    const chBand = S.challenge ? 44 : 0; // お題バンドの高さ
-    const colW=(W-P*3)/2;
-    const rowH=ty=>ty==='team'?34:ty==='label'?26:ty==='item'?38:ty==='none'?28:30;
-    const colHeight=rows=>rows.reduce((h,r)=>h+rowH(r.type),0);
-    const H=headerH+chBand+Math.max(colHeight(colA),colHeight(colB))+P;
-
-    const scale=2;
-    const canvas=document.createElement('canvas');
-    canvas.width=W*scale; canvas.height=H*scale;
-    const ctx=canvas.getContext('2d');
-    ctx.scale(scale,scale);
-
-    ctx.fillStyle='#1a1a2e'; ctx.fillRect(0,0,W,H);
-
-    // ヘッダー: ステージ画像を cover 描画＋暗転オーバーレイ
-    if(stageImg){
-      const ar=stageImg.width/stageImg.height, tr=W/headerH;
-      let dw,dh,dx,dy;
-      if(ar>tr){ dh=headerH; dw=dh*ar; dx=(W-dw)/2; dy=0; } else { dw=W; dh=dw/ar; dx=0; dy=(headerH-dh)/2; }
-      ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,headerH); ctx.clip();
-      ctx.globalAlpha=0.55; ctx.drawImage(stageImg,dx,dy,dw,dh); ctx.globalAlpha=1; ctx.restore();
-    }
-    const grad=ctx.createLinearGradient(0,0,0,headerH);
-    grad.addColorStop(0,'rgba(10,10,46,0.25)'); grad.addColorStop(1,'rgba(10,10,46,0.88)');
-    ctx.fillStyle=grad; ctx.fillRect(0,0,W,headerH);
-
-    ctx.textAlign='center';
-    ctx.fillStyle='#F5E642'; ctx.font="bold 34px 'Zen Dots', sans-serif";
-    ctx.fillText('DRAFT COMPLETE', W/2, 58);
-    ctx.fillStyle='#ffffff'; ctx.font="bold 22px 'M PLUS Rounded 1c', sans-serif";
-    ctx.fillText(S.rule||'', W/2, 102);
-    ctx.fillStyle='#e0e0e0'; ctx.font="16px 'M PLUS Rounded 1c', sans-serif";
-    ctx.fillText('📍 '+(S.stageJa||''), W/2, 130);
-
-    // ルーム設定の概要（小さめ）
-    const PO_LABELS={alt:'交互',snake:'スネーク',snake_classic:'クラシックスネーク',snake_mid:'ミドルスネーク',a121:'バランス',a211:'前重ね',sim:'同時ピック'};
-    const PM_LABELS={individual:'個人ピック',team:'代表者ピック',enemy:'相手ピック',gacha:'ガチャ',banonly:'BANのみ'};
-    const isSim=(S.seq||[]).some(st=>st.team==='both');
-    const poLabel=(S.pickMode==='banonly'||S.pickMode==='gacha') ? '' : (PO_LABELS[S.pickOrder] || (isSim?'同時ピック':''));
-    const effIndividualBan=(usesIndividualBan(S.pickMode,S.banMode));
-    const _bg=S.banGenres||{};
-    const _gp=[]; if(_bg.cat>0)_gp.push(`武器種${_bg.cat}`); if(_bg.sub>0)_gp.push(`サブ${_bg.sub}`); if(_bg.special>0)_gp.push(`スペ${_bg.special}`);
-    const banLabel=(banTotalLimit(S)>0)
-      ?((effIndividualBan?`個人BAN×${S.bc}`:`代表者BAN×${S.bc}`)+(_gp.length?`(+${_gp.join('・')})`:''))
-      :'BANなし';
-    const efc=S.excludeFilter?((S.excludeFilter.cats||[]).length+(S.excludeFilter.subs||[]).length+(S.excludeFilter.specials||[]).length):0;
-    const parts=[`${S.ts}vs${S.ts}`, PM_LABELS[S.pickMode], poLabel, banLabel];
-    if(S.timeLimitEnabled) parts.push(`制限${S.timeLimitSec}秒`);
-    if(S.stdOnly) parts.push('標準のみ');
-    if(S.showReplica && !S.stdOnly) parts.push('レプリカ含む');
-    if(S.allowMirror && S.pickMode!=='gacha' && S.pickMode!=='banonly') parts.push('同武器可');
-    if(efc>0) parts.push(`絞り込み${efc}件`);
-    const settingsLine=parts.filter(Boolean).join('  ・  ');
-    ctx.fillStyle='#9aa3bd'; ctx.font="12px 'M PLUS Rounded 1c', sans-serif";
-    ctx.fillText(_wmTruncate(ctx, settingsLine, W-48), W/2, 154);
-
-    // お題バンド（あれば）：お題ラベル＋両チームの達成○×
-    if(chBand>0){
-      const by=headerH, bh=chBand;
-      ctx.fillStyle='#0f1729'; ctx.fillRect(0,by,W,bh);
-      ctx.fillStyle='#F5E642'; ctx.fillRect(0,by,4,bh);
-      const ra=evaluateChallenge(S,'alpha'), rb=evaluateChallenge(S,'bravo');
-      const mark=r=> r===null?'―':(r?'○':'×');
-      ctx.textAlign='left';
-      ctx.fillStyle='#F5E642'; ctx.font="bold 15px 'M PLUS Rounded 1c', sans-serif";
-      ctx.fillText(_wmTruncate(ctx, '🎯 お題：'+(S.challenge.label||''), W-360), P, by+27);
-      ctx.textAlign='right';
-      ctx.fillStyle='#e0e0e0'; ctx.font="13px 'M PLUS Rounded 1c', sans-serif";
-      ctx.fillText(`${_wmTruncate(ctx,S.an,90)} ${mark(ra)}   ${_wmTruncate(ctx,S.bn,90)} ${mark(rb)}`, W-P, by+27);
-    }
-
-    const drawCol=(rows,x)=>{
-      let y=headerH+chBand+12; ctx.textAlign='left';
-      rows.forEach(r=>{
-        if(r.type==='team'){
-          ctx.fillStyle=r.team==='alpha'?'#4A90E2':'#E8630A';
-          ctx.font="bold 18px 'Zen Dots', sans-serif";
-          ctx.fillText(_wmTruncate(ctx,r.text,colW), x, y+22);
-        } else if(r.type==='label'){
-          ctx.fillStyle='#a0a8c0'; ctx.font="bold 12px 'M PLUS Rounded 1c', sans-serif";
-          ctx.fillText(r.text, x, y+18);
-        } else if(r.type==='none'){
-          ctx.fillStyle='#a0a8c0'; ctx.font="12px 'M PLUS Rounded 1c', sans-serif";
-          ctx.fillText('なし', x+4, y+18);
-        } else if(r.type==='item'){
-          const im=imgMap.get(r), icon=30, pad=6;
-          ctx.fillStyle='#0f1729'; _wmRoundRect(ctx,x,y+2,colW,34,6); ctx.fill();
-          if(im) ctx.drawImage(im,x+pad,y+4,icon,icon);
-          else { ctx.fillStyle='#22304a'; ctx.fillRect(x+pad,y+4,icon,icon); }
-          let tx=x+pad+icon+8;
-          if(r.prefix){
-            ctx.fillStyle='#a0a8c0'; ctx.font="11px 'M PLUS Rounded 1c', sans-serif";
-            const pfx=_wmTruncate(ctx, r.prefix+': ', colW-icon-pad-16);
-            ctx.fillText(pfx, tx, y+23); tx+=ctx.measureText(pfx).width+2;
-          }
-          ctx.fillStyle=r.ban?'#ff6b6b':'#f0f0f0';
-          ctx.font="14px 'M PLUS Rounded 1c', sans-serif";
-          ctx.fillText(_wmTruncate(ctx, r.name, x+colW-tx-pad), tx, y+24);
-        }
-        y+=rowH(r.type);
-      });
-    };
-    drawCol(colA, P);
-    drawCol(colB, P+colW+P);
-
-    const blob = await new Promise(res=>canvas.toBlob(res,'image/png'));
-    if(!blob) throw new Error('toBlob が null を返しました');
+    const blob = await renderResultImageBlob(S);
     const url=URL.createObjectURL(blob);
     const ts=new Date().toISOString().replace(/[:T]/g,'-').slice(0,16);
     const a=document.createElement('a');
